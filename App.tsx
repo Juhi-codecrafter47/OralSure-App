@@ -4,6 +4,7 @@ import React from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { I18nextProvider } from 'react-i18next';
+import 'react-native-url-polyfill/auto';
 
 import i18n from './src/config/i18n'; // Import your i18n configuration
 import AppNavigator from './src/navigation/AppNavigator';

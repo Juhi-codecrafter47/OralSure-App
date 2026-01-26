@@ -17,6 +17,7 @@ import HomeRemediesScreen from '../screens/Results/RemediesScreen';
 import ClinicLocatorScreen from '../screens/Results/ClinicLocatorScreen';
 import DentalCareScreen from '../screens/Main/DentalCareScreen';
 import AboutUsScreen from '../screens/Main/AboutUsScreen';
+// import HistoryScreen from '../screens/Main/HistoryScreen';
 
 // --- Type Definitions ---
 export type AuthStackParamList = {
@@ -29,12 +30,20 @@ export type MainStackParamList = {
     Home: undefined;
     ScanSetup: { scanType: 'teeth' | 'cavity' };
     Camera: { scanType: 'teeth' | 'cavity' };    
-    Loading: undefined;                          
-    Report: undefined;                           
+    Loading: {
+        imageUri?: string;
+        base64?: string;
+        scanType: 'teeth' | 'cavity';
+    };                          
+    Report: {
+        imageUrl?: string;
+        diagnosis?: any;
+    };                           
     Remedies: undefined;                         
     ClinicLocator: undefined;                    
     DentalCare: undefined;                       
-    AboutUs: undefined;                          
+    AboutUs: undefined;    
+    History: undefined;                      
 };
 
 const AuthStack = createStackNavigator<AuthStackParamList>();
@@ -93,6 +102,9 @@ const RootApp = () => {
                 <MainStack.Screen name="AboutUs">
                     {props => <AboutUsScreen {...props} onSignOut={handleSignOut} />}
                 </MainStack.Screen>
+                {/* <MainStack.Screen name="History">
+                    {props => <HistoryScreen {...props} onSignOut={handleSignOut} />}
+                </MainStack.Screen> */}
             </MainStack.Navigator>
         );
     } else {

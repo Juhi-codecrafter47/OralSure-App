@@ -40,6 +40,7 @@ const HeaderMenu: React.FC<HeaderMenuProps> = ({ navigation, onSignOut, title })
         { label: t('remedies_header'), screen: 'Remedies' },           
         { label: t('clinic_locator_header'), screen: 'ClinicLocator' }, 
         { label: t('about_us_header'), screen: 'AboutUs' },
+        // { label: t('Scan Results'), screen: 'History' },
     ];
 
     const handleNavigation = (screenName: MenuScreens) => {

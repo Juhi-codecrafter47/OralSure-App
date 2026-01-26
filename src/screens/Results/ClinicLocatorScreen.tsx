@@ -7,17 +7,20 @@ import { MainStackParamList } from '../../navigation/AppNavigator';
 import HeaderMenu from '../../components/common/HeaderMenu'; 
 
 interface ClinicLocatorProps extends StackScreenProps<MainStackParamList, 'ClinicLocator'> {
-    onSignOut: () => void; // <--- ADDED PROP
+    onSignOut: () => void;
 }
+
 interface Clinic {
     id: number;
     name: string;
     doctor: string;
     address: string;
-    image: number; // Placeholder for image URL/source
+    image: number; 
 }
+
 const ClinicImageSource = require('../../assets/images/clinic-images.jpeg');
-// Mock Clinic Data (Will be replaced by SQL Backend API)
+
+// Mock Clinic Data
 const mockClinics: Clinic[] = [
     { id: 1, name: "Smile Clinic", doctor: "Dr Ramchand Advani", address: "Dental Clinic Opp Water Tank - Thane West", image: ClinicImageSource },
     { id: 2, name: "White & Bright Dental Clinic", doctor: "Dr. Neha Sharma", address: "Next to XYZ Mall, Thane East", image: ClinicImageSource },
@@ -30,7 +33,7 @@ const ClinicListItem: React.FC<{ clinic: Clinic }> = ({ clinic }) => (
         <Image 
             source={clinic.image} 
             style={itemStyles.image}
-            onError={() => console.log('Image failed to load')} // Fallback for placeholder images
+            onError={() => console.log('Image failed to load')}
         />
         <View style={itemStyles.details}>
             <Text style={itemStyles.name}>{clinic.name}</Text>
@@ -43,30 +46,18 @@ const ClinicListItem: React.FC<{ clinic: Clinic }> = ({ clinic }) => (
 const ClinicLocatorScreen: React.FC<ClinicLocatorProps> = ({ navigation, onSignOut }) => {
     const { t } = useTranslation();
     const [location, setLocation] = useState(t('enter_location_placeholder'));
-    
-    // In a real app, this state would hold the actual fetched data from the SQL API
     const [clinics, setClinics] = useState<Clinic[]>(mockClinics); 
 
-    const handleBackToReport = () => {
-        // Navigates back to the Report Screen
-        navigation.navigate('Report');
+    const handleBackToDashboard = () => {
+        // ✅ UPDATED: Navigates back to Home instead of Report
+        navigation.navigate('Home');
     };
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            {/* HEADER MENU INJECTION (Top Right) */}
-            {/* <View style={styles.menuContainer}>
-                <HeaderMenu navigation={navigation as any} onSignOut={onSignOut} />
-            </View> */}
-
             <ScrollView contentContainerStyle={styles.scrollContainer}>
                 
-                {/* Header matching Figma style */}
-                {/* <View style={headerStyles.container}>
-                    <View style={headerStyles.waveShape} />
-                    <Text style={headerStyles.title}>{t('clinic_locator_header')}</Text>
-                </View> */}
-
+                {/* Reusable Header with Dropdown Menu */}
                 <HeaderMenu 
                     title={t('clinic_locator_header')}
                     navigation={navigation as any}
@@ -90,12 +81,12 @@ const ClinicLocatorScreen: React.FC<ClinicLocatorProps> = ({ navigation, onSignO
                     </View>
                 </View>
 
-                {/* Back Button matching Figma style */}
+                {/* Updated Back Button logic */}
                 <TouchableOpacity 
                     style={styles.backButton} 
-                    onPress={handleBackToReport}
+                    onPress={handleBackToDashboard}
                 >
-                    <Text style={styles.backButtonText}>{t('back_to_report')}</Text>
+                    <Text style={styles.backButtonText}>Back to Dashboard</Text>
                 </TouchableOpacity>
 
             </ScrollView>
@@ -103,35 +94,6 @@ const ClinicLocatorScreen: React.FC<ClinicLocatorProps> = ({ navigation, onSignO
     );
 };
 
-// Styles for the curved header (reused)
-// const headerStyles = StyleSheet.create({
-//     container: {
-//         backgroundColor: '#fff',
-//         paddingBottom: 20,
-//     },
-//     waveShape: {
-//         backgroundColor: '#E9574A',
-//         height: 180, 
-//         borderBottomLeftRadius: 50,
-//         borderBottomRightRadius: 50,
-//         position: 'absolute',
-//         top: 0,
-//         left: 0,
-//         right: 0,
-//         opacity: 0.9,
-//     },
-//     title: {
-//         fontSize: 28,
-//         fontWeight: 'bold',
-//         color: '#fff',
-//         marginTop: 60,
-//         marginLeft: 20,
-//         marginBottom: 50,
-//         zIndex: 10,
-//     },
-// });
-
-// Styles for the Clinic List Item
 const itemStyles = StyleSheet.create({
     container: {
         flexDirection: 'row',
@@ -173,7 +135,6 @@ const itemStyles = StyleSheet.create({
     }
 });
 
-
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
@@ -185,7 +146,7 @@ const styles = StyleSheet.create({
     },
     content: {
         paddingHorizontal: 20,
-        marginTop: -60, // Overlap the curved header
+        marginTop: -60, 
         zIndex: 2,
     },
     locationInput: {
@@ -216,12 +177,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 18,
     },
-    // menuContainer: {
-    //     position: 'absolute',
-    //     top: 40, 
-    //     right: 20,
-    //     zIndex: 100, 
-    // },
 });
 
 export default ClinicLocatorScreen;

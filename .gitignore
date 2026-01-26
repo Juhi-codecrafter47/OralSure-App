@@ -73,3 +73,19 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Sensitive Environment Variables (Supabase URL/Keys)
+.env
+.env.local
+.env.development
+.env.production
+
+# Android Build Artifacts (Keep your APKs out of the repo)
+android/app/build/
+android/app/src/main/assets/index.android.bundle
+*.apk
+*.aab
+
+# Version Control / IDE
+.vscode/
+.expo/

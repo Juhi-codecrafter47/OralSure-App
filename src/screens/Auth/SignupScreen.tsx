@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../../components/common/LanguageToggle';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AuthStackParamList } from '../../navigation/AppNavigator';
+import { supabase } from '../../services/Supabase'; // Adjust path based on your structure
 
 type SignupScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Signup'>;
 
@@ -32,16 +33,53 @@ const SignupScreen: React.FC<Props> = ({ navigation }) => {
         Alert.alert(t('success'), 'OTP request initiated. Check your Aadhaar registered mobile number.');
     };
 
-    const handleCreateAccount = () => {
+    const handleCreateAccount = async () => {
         // --- Placeholder for Account Creation Logic ---
         if (password !== confirmPassword) {
-            Alert.alert(t('error'), 'Passwords do not match.');
+        Alert.alert(t('error'), 'Passwords do not match.');
+        return;
+        }
+        if (!email || !password) {
+            Alert.alert(t('error'), 'Please fill in all required fields.');
             return;
         }
-        console.log('API Call: Creating Account...');
-        // On successful registration: navigation.navigate('Home'); (Once MainNavigator is ready)
-        Alert.alert(t('success'), 'Successfully registered! Proceed to login.');
-        navigation.navigate('Login');
+
+        try {
+            const { data: authData, error: authError } = await supabase.auth.signUp({
+                email: email,
+                password: password,
+            });
+            if (authError) {
+                Alert.alert(t('error'), authError.message);
+                return;
+            }
+
+            const user = authData.user;
+
+            if (user) {
+                const { error: profileError } = await supabase
+                    .from('profiles')
+                    .update({
+                        // aadhaar: aadhaar,
+                        ...(aadhaar ? { aadhaar: aadhaar } : {}),
+                        phone: phone,
+                        gender: gender,
+                        age: parseInt(age),
+                    })
+                    .eq('id', user.id);
+                
+                if (profileError) {
+                    Alert.alert('Profile Error', profileError.message);
+                    return;
+                }
+
+                Alert.alert(t('success'), 'Account created successfully! Please verify your email before logging in.');
+                navigation.navigate('Login');
+            }
+        } catch (error) {
+            Alert.alert(t('error'), 'An unexpected error occurred. Please try again.');
+            console.error('Signup Error:', error);
+        }
     };
 
     return (

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../../components/common/LanguageToggle';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AuthStackParamList } from '../../navigation/AppNavigator';
+import { supabase } from '../../services/Supabase'; // Adjust path based on your structure
 
 type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'>;
 
@@ -31,15 +32,33 @@ const LoginScreen: React.FC<Props> = ({ navigation, onSignIn }) => {
         Alert.alert(t('otp_sent'), 'Check your registered mobile number for the OTP.');
     };
 
-    const handleLogin = () => {
+    const handleLogin = async () => {
         // Placeholder for API call to authenticate user
-        if (!email && !aadhaar) {
-             Alert.alert(t('error'), 'Please enter your Email ID.');
+        if (!email || !password) {
+             Alert.alert(t('error'), 'Please enter your Email ID and Password.');
              return;
         }
-        console.log('API Call: Attempting Login...');
-        // On success, the user is navigated to the MainNavigator
-        Alert.alert(t('login_success'), 'Simulated login successful!');
+
+        try {
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password,
+            });
+
+            if(error) {
+                Alert.alert(t('error'), error.message);
+                return;
+            }
+            if (data.session) {
+            Alert.alert(t('login_success'), 'Login successful!');
+            onSignIn(); // This triggers the navigation toggle in your AppNavigator
+           }
+        } catch (err) {
+            Alert.alert(t('error'), 'An unexpected error occurred.');
+        }
+        // console.log('API Call: Attempting Login...');
+        // // On success, the user is navigated to the MainNavigator
+        // Alert.alert(t('login_success'), 'Simulated login successful!');
         onSignIn(); // This would be passed down from AppNavigator
     };
 

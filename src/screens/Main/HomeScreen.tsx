@@ -17,14 +17,6 @@ interface Props {
 const TeethIcon = () => (<Text style={styles.icon}>🦷</Text>);
 const LipsIcon = () => (<Text style={styles.icon}>👄</Text>);
 
-// Mock component for the curved header background
-// const WaveHeader: React.FC<{ title: string }> = ({ title }) => (
-//     <View style={headerStyles.container}>
-//         <View style={headerStyles.waveShape} />
-//         <Text style={headerStyles.title}>{title}</Text>
-//     </View>
-// );
-
 const HomeScreen: React.FC<Props> = ({ navigation, onSignOut }) => {
     const { t } = useTranslation();
 
@@ -81,33 +73,6 @@ const HomeScreen: React.FC<Props> = ({ navigation, onSignOut }) => {
     );
 };
 
-// --- Styles for the Wave Header Component ---
-// const headerStyles = StyleSheet.create({
-//     container: {
-//         backgroundColor: '#fff', 
-//         paddingBottom: 20,
-//     },
-//     waveShape: {
-//         backgroundColor: '#E9574A', // Primary background color
-//         height: 200, 
-//         borderBottomLeftRadius: 50,
-//         borderBottomRightRadius: 50,
-//         position: 'absolute',
-//         top: 0,
-//         left: 0,
-//         right: 0,
-//         opacity: 0.9, 
-//     },
-//     title: {
-//         fontSize: 28,
-//         fontWeight: 'bold',
-//         color: '#fff',
-//         marginTop: 60, 
-//         marginLeft: 20,
-//         marginBottom: 50, 
-//         zIndex: 10,
-//     },
-// });
 
 // --- Styles for the Main Screen Content ---
 const styles = StyleSheet.create({
@@ -136,7 +101,6 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         color: '#333',
         marginBottom: 30,
-        textAlign: 'left',
     },
     card: {
         backgroundColor: '#fff',
@@ -161,7 +125,7 @@ const styles = StyleSheet.create({
         color: '#333',
         marginTop: 10,
         marginBottom: 5,
-        textAlign: 'center',
+        // textAlign: 'center',
     },
     cardDescription: {
         fontSize: 14,

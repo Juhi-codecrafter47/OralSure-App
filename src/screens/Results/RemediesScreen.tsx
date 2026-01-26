@@ -6,10 +6,8 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { MainStackParamList } from '../../navigation/AppNavigator';
 import HeaderMenu from '../../components/common/HeaderMenu';
 
-// type RemediesScreenProps = StackScreenProps<MainStackParamList, 'Remedies'>;
-
 interface RemediesProps extends StackScreenProps<MainStackParamList, 'Remedies'> {
-    onSignOut: () => void; // <--- ADDED PROP
+    onSignOut: () => void;
 }
 
 const HomeRemediesScreen: React.FC<RemediesProps> = ({ navigation, onSignOut }) => {
@@ -27,25 +25,21 @@ const HomeRemediesScreen: React.FC<RemediesProps> = ({ navigation, onSignOut }) 
         { title: t('remedy_cold_compress'), description: "Ice chips or cold water can numb pain temporarily." },
     ];
 
+    const handleBackToDashboard = () => {
+        // ✅ UPDATED: Navigates back to Home instead of going back to the Report
+        navigation.navigate('Home');
+    };
+
     return (
         <SafeAreaView style={styles.safeArea}>
-
-            {/* <View style={styles.menuContainer}>
-                <HeaderMenu navigation={navigation as any} onSignOut={onSignOut} />
-            </View> */}
-
             <ScrollView contentContainerStyle={styles.scrollContainer}>
                 
+                {/* Standardized Header with Dropdown Menu */}
                 <HeaderMenu 
                     title={t('remedies_header')}
                     navigation={navigation as any}
                     onSignOut={onSignOut}
                 />
-                {/* Header matching Figma style */}
-                {/* <View style={headerStyles.container}>
-                    <View style={headerStyles.waveShape} />
-                    <Text style={headerStyles.title}>{t('remedies_header')}</Text>
-                </View> */}
 
                 <View style={styles.content}>
                     {remedies.map((remedy, index) => (
@@ -56,48 +50,18 @@ const HomeRemediesScreen: React.FC<RemediesProps> = ({ navigation, onSignOut }) 
                     ))}
                 </View>
 
-                {/* Back Button matching Figma style */}
+                {/* Updated Back Button logic */}
                 <TouchableOpacity 
                     style={styles.backButton} 
-                    onPress={() => navigation.goBack()}
+                    onPress={handleBackToDashboard}
                 >
-                    <Text style={styles.backButtonText}>{t('back_to_report')}</Text>
+                    <Text style={styles.backButtonText}>Back to Dashboard</Text>
                 </TouchableOpacity>
 
             </ScrollView>
         </SafeAreaView>
     );
 };
-
-
-// Styles for the curved header (reused from HomeScreen structure)
-// const headerStyles = StyleSheet.create({
-//     container: {
-//         backgroundColor: '#fff',
-//         paddingBottom: 20,
-//     },
-//     waveShape: {
-//         backgroundColor: '#E9574A',
-//         height: 180, 
-//         borderBottomLeftRadius: 50,
-//         borderBottomRightRadius: 50,
-//         position: 'absolute',
-//         top: 0,
-//         left: 0,
-//         right: 0,
-//         opacity: 0.9,
-//     },
-//     title: {
-//         fontSize: 28,
-//         fontWeight: 'bold',
-//         color: '#fff',
-//         marginTop: 60,
-//         marginLeft: 20,
-//         marginBottom: 50,
-//         zIndex: 10,
-//     },
-// });
-
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -110,7 +74,7 @@ const styles = StyleSheet.create({
     },
     content: {
         paddingHorizontal: 20,
-        marginTop: 10, // Overlap the curved header
+        marginTop: 10, 
         zIndex: 2,
     },
     remedyItem: {
@@ -146,12 +110,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 18,
     },
-    // menuContainer: {
-    //     position: 'absolute',
-    //     top: 40, 
-    //     right: 20,
-    //     zIndex: 100, 
-    // },
 });
 
 export default HomeRemediesScreen;
