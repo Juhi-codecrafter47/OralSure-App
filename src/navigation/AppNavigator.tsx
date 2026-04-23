@@ -17,7 +17,9 @@ import HomeRemediesScreen from '../screens/Results/RemediesScreen';
 import ClinicLocatorScreen from '../screens/Results/ClinicLocatorScreen';
 import DentalCareScreen from '../screens/Main/DentalCareScreen';
 import AboutUsScreen from '../screens/Main/AboutUsScreen';
-// import HistoryScreen from '../screens/Main/HistoryScreen';
+import HistoryScreen from '../screens/Main/HistoryScreen';
+import FullReportScreen from '../screens/Results/ReportListScreen'; // Add this line
+import ReportsListScreen from '../screens/Results/ReportListScreen';
 
 // --- Type Definitions ---
 export type AuthStackParamList = {
@@ -35,15 +37,14 @@ export type MainStackParamList = {
         base64?: string;
         scanType: 'teeth' | 'cavity';
     };                          
-    Report: {
-        imageUrl?: string;
-        diagnosis?: any;
-    };                           
+    Report: { imageUrl: string; diagnosis: string };                          
     Remedies: undefined;                         
     ClinicLocator: undefined;                    
     DentalCare: undefined;                       
     AboutUs: undefined;    
-    History: undefined;                      
+    History: undefined;   
+    ReportsList: undefined; // Add this line
+    FullReport: { reportId: string }                   
 };
 
 const AuthStack = createStackNavigator<AuthStackParamList>();
@@ -80,10 +81,7 @@ const RootApp = () => {
                     {props => <HomeScreen {...props} onSignOut={handleSignOut} />}
                 </MainStack.Screen>
                 
-                {/* Utility screens that don't take required params (Remedies, DentalCare, etc.) 
-                  are rendered using the custom screen component to inject the onSignOut prop 
-                  for the HeaderMenu component.
-                */}
+                
                 <MainStack.Screen name="ScanSetup" component={ScanSetupScreen} />
                 <MainStack.Screen name="Camera" component={CameraScreen} />
                 <MainStack.Screen name="Loading" component={LoadingScreen} />
@@ -102,9 +100,15 @@ const RootApp = () => {
                 <MainStack.Screen name="AboutUs">
                     {props => <AboutUsScreen {...props} onSignOut={handleSignOut} />}
                 </MainStack.Screen>
-                {/* <MainStack.Screen name="History">
+                <MainStack.Screen name="History">
                     {props => <HistoryScreen {...props} onSignOut={handleSignOut} />}
-                </MainStack.Screen> */}
+                </MainStack.Screen>
+                <MainStack.Screen name="ReportsList">
+                    {props => <ReportsListScreen {...props} onSignOut={handleSignOut} />}
+                </MainStack.Screen>
+                <MainStack.Screen name="FullReport">
+                    {props => <FullReportScreen {...props} onSignOut={handleSignOut} />}
+                </MainStack.Screen>
             </MainStack.Navigator>
         );
     } else {

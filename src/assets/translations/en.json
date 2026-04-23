@@ -1,6 +1,6 @@
 {
   "app_name": "Oral Sure",
-  "check_dental_health_title": "Check your Dental Health",
+  "check_dental_health_title": "Check Dental Health",
   "quick_self_check_subtitle": "A quick self-check for your teeth and oral cavity.",
   "check_my_teeth": "Check my Teeth",
   "check_teeth_description": "Check for cavities, broken teeth and discoloration.",
@@ -67,8 +67,8 @@
   "regular_visits_title": "Regular Dental Visits",
 
   "about_us_header": "About Us",
-  "about_us_body_1": "Oral Sure is a simple and smart mobile app that helps you check your oral health anytime, anywhere. By taking a quick selfie of your mouth and answering a few short questions, you can get a fast and easy assessment of your oral health condition.",
-  "about_us_body_2": "The app provides clear results, highlights possible risks, and gives you helpful recommendations on whether you should visit a dentist. Developed in collaboration with the Government Dental College, Oral Sure aims to raise awareness, encourage early detection of dental issues, and guide people toward better oral health and timely professional care.",
+  
+  "about_us_body_2": "Oral Sure is a smart dental health companion developed in collaboration with the Government Dental College to make proactive oral care accessible to everyone. By combining intelligent screening technology with professional guidance, the app allows users to assess their oral health instantly through simple selfies and guided queries. Our mission is to promote early detection and raise awareness, empowering you to take charge of your well-being and seek timely professional care whenever needed.",
 
   "sign_out": "Sign Out",  
   

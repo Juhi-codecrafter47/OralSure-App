@@ -1,20 +1,22 @@
 // src/screens/Main/HomeScreen.tsx
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, Dimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MainStackParamList } from '../../navigation/AppNavigator';
 import { StackNavigationProp } from '@react-navigation/stack';
 import HeaderMenu from '../../components/common/HeaderMenu'; // <-- IMPORTED
 
+const { width } = Dimensions.get('window');
+
 type HomeScreenNavigationProp = StackNavigationProp<MainStackParamList, 'Home'>;
 
 interface Props {
     navigation: HomeScreenNavigationProp;
-    onSignOut: () => void; // <-- NEW PROP for Sign Out logic
+    onSignOut: () => void; 
 }
 
 // Placeholder icons (using emojis, replace with custom SVG or image assets later)
-const TeethIcon = () => (<Text style={styles.icon}>🦷</Text>);
+// const TeethIcon = () => (<Text style={styles.icon}>🦷</Text>);
 const LipsIcon = () => (<Text style={styles.icon}>👄</Text>);
 
 const HomeScreen: React.FC<Props> = ({ navigation, onSignOut }) => {
@@ -32,13 +34,7 @@ const HomeScreen: React.FC<Props> = ({ navigation, onSignOut }) => {
         <SafeAreaView style={styles.safeArea}>
             <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
                 
-                {/* 1. Header Menu Container (positioned absolutely) */}
-                {/* <View style={styles.menuContainer}>
-                    <HeaderMenu navigation={navigation as any} onSignOut={onSignOut} />
-                </View> */}
-
-                {/* 2. Wave Header */}
-                {/* <WaveHeader title={t('check_dental_health_title')} /> */}
+                
                 <HeaderMenu 
                     title={t('check_dental_health_title')}
                     navigation={navigation as any}
@@ -47,19 +43,12 @@ const HomeScreen: React.FC<Props> = ({ navigation, onSignOut }) => {
                 <View style={styles.contentArea}>
                     <Text style={styles.subtitle}>{t('quick_self_check_subtitle')}</Text>
 
-                    {/* Check Teeth Card */}
-                    <TouchableOpacity style={styles.card} onPress={handleCheckTeeth}>
-                        <TeethIcon />
-                        <Text style={styles.cardTitle}>{t('check_my_teeth')}</Text>
-                        <Text style={styles.cardDescription}>
-                            {t('check_teeth_description')}
-                        </Text>
-                    </TouchableOpacity>
+                    
 
                     {/* Check Oral Cavity Card */}
                     <TouchableOpacity style={styles.card} onPress={handleCheckOralCavity}>
                         <LipsIcon />
-                        <Text style={styles.cardTitle}>{t('check_oral_cavity')}</Text>
+                        <Text style={styles.cardTitle}>Check my Oral Cavity</Text>
                         <Text style={styles.cardDescription}>
                             {t('check_oral_cavity_description')}
                         </Text>
@@ -84,47 +73,41 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         backgroundColor: '#fff',
     },
-    // NEW: Container for the absolute position of the Header Menu
-    // menuContainer: {
-    //     position: 'absolute',
-    //     top: 40, // Adjust based on SafeAreaView padding
-    //     right: 0,
-    //     zIndex: 100, // Ensure it sits above all other elements
-    // },
+   
     contentArea: {
         paddingHorizontal: 20,
-        marginTop: 30, // Overlap the curved header
+        marginTop: 50, // Overlap the curved header
         zIndex: 2,
     },
     subtitle: {
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: '500',
         color: '#333',
         marginBottom: 30,
     },
     card: {
         backgroundColor: '#fff',
-        borderRadius: 16,
-        padding: 25,
+        borderRadius: 20,
+        padding: 30,
         marginBottom: 20,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.3,
         shadowRadius: 5,
         elevation: 8,
         alignItems: 'center',
     },
     icon: {
-        fontSize: 50,
+        fontSize: 80,
         marginBottom: 10,
         color: '#E9574A',
     },
     cardTitle: {
-        fontSize: 20,
+        fontSize: 25,
         fontWeight: '700',
         color: '#333',
-        marginTop: 10,
-        marginBottom: 5,
+        marginTop: 20,
+        marginBottom: 20,
         // textAlign: 'center',
     },
     cardDescription: {

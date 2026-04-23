@@ -1,64 +1,87 @@
-// src/screens/Scan/ScanSetupScreen.tsx
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { 
+    View, 
+    Text, 
+    StyleSheet, 
+    TouchableOpacity, 
+    SafeAreaView, 
+    ScrollView, 
+    Dimensions 
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MainStackParamList } from '../../navigation/AppNavigator';
 import { StackScreenProps } from '@react-navigation/stack';
 
-// Define the props for this screen (it receives scanType from HomeScreen)
+const { width, height } = Dimensions.get('window');
+
 type ScanSetupProps = StackScreenProps<MainStackParamList, 'ScanSetup'>;
 
 const ScanSetupScreen: React.FC<ScanSetupProps> = ({ navigation, route }) => {
     const { t } = useTranslation();
     const { scanType } = route.params;
 
+    // Standardized instructions with visual markers
     const instructionItems = [
-        t('scan_setup_instruction_1'),
-        t('scan_setup_instruction_2'),
-        t('scan_setup_instruction_3'),
+        { id: 1, text: t('scan_setup_instruction_1'), icon: '💡' },
+        { id: 2, text: t('scan_setup_instruction_2'), icon: '📸' },
+        { id: 3, text: t('scan_setup_instruction_3'), icon: '✨' },
     ];
 
     const handleStartScan = () => {
-        // Future: Check camera permissions here
-        console.log(`Starting camera for: ${scanType}`);
-        // Navigate to the live camera screen
         navigation.navigate('Camera', { scanType });
     };
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            <ScrollView contentContainerStyle={styles.scrollContainer}>
+            <ScrollView 
+                contentContainerStyle={styles.scrollContainer}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Header Section */}
                 <View style={styles.headerContainer}>
                     <Text style={styles.headerTitle}>{t('scan_setup_header')}</Text>
-                    <Text style={styles.headerSubtitle}>
-                        {scanType === 'teeth' 
-                            ? t('check_my_teeth')
-                            : t('check_oral_cavity')}
-                    </Text>
+                    <View style={styles.badge}>
+                        <Text style={styles.badgeText}>
+                            {scanType === 'teeth' ? t('Teeth Scan') : t('Oral Cavity')}
+                        </Text>
+                    </View>
                 </View>
 
+                {/* Illustration Placeholder - You can add a Lottie or Image here later */}
+                <View style={styles.illustrationContainer}>
+                    <Text style={{fontSize: 50}}>📱</Text>
+                </View>
+
+                {/* Instruction Card */}
                 <View style={styles.instructionBox}>
                     <Text style={styles.instructionTitle}>
-                        {t('scan_setup_header')}
+                        {t('How to get best results')}
                     </Text>
-                    {instructionItems.map((instruction, index) => (
-                        <View key={index} style={styles.instructionItem}>
-                            <Text style={styles.instructionText}>{instruction}</Text>
+                    {instructionItems.map((item) => (
+                        <View key={item.id} style={styles.instructionItem}>
+                            <Text style={styles.iconStyle}>{item.icon}</Text>
+                            <Text style={styles.instructionText}>{item.text}</Text>
                         </View>
                     ))}
                 </View>
 
-                <TouchableOpacity style={styles.startButton} onPress={handleStartScan}>
-                    <Text style={styles.startButtonText}>{t('start_scan')}</Text>
-                </TouchableOpacity>
+                {/* Action Buttons */}
+                <View style={styles.footer}>
+                    <TouchableOpacity 
+                        style={styles.startButton} 
+                        onPress={handleStartScan}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={styles.startButtonText}>{t('start_scan')}</Text>
+                    </TouchableOpacity>
 
-                <TouchableOpacity 
-                    style={styles.backButton} 
-                    onPress={() => navigation.goBack()}
-                >
-                    <Text style={styles.backButtonText}>Back</Text>
-                </TouchableOpacity>
-
+                    <TouchableOpacity 
+                        style={styles.backButton} 
+                        onPress={() => navigation.goBack()}
+                    >
+                        <Text style={styles.backButtonText}>{t('Go Back')}</Text>
+                    </TouchableOpacity>
+                </View>
             </ScrollView>
         </SafeAreaView>
     );
@@ -67,83 +90,117 @@ const ScanSetupScreen: React.FC<ScanSetupProps> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: '#FFFFFF',
     },
     scrollContainer: {
         flexGrow: 1,
-        paddingHorizontal: 20,
-        paddingVertical: 30,
+        paddingHorizontal: width * 0.06, // 6% of screen width
+        paddingVertical: height * 0.03,
         alignItems: 'center',
     },
     headerContainer: {
         width: '100%',
         alignItems: 'center',
-        marginBottom: 40,
+        marginBottom: height * 0.03,
     },
     headerTitle: {
-        fontSize: 26,
-        fontWeight: 'bold',
-        color: '#E9574A',
-        marginBottom: 5,
-    },
-    headerSubtitle: {
-        fontSize: 18,
-        color: '#333',
+        fontSize: width * 0.07,
+        fontWeight: '800',
+        color: '#1F2937',
         textAlign: 'center',
-        fontWeight: '500',
+    },
+    badge: {
+        backgroundColor: '#FEE2E2',
+        paddingHorizontal: 12,
+        paddingVertical: 4,
+        borderRadius: 20,
+        marginTop: 8,
+    },
+    badgeText: {
+        color: '#E9574A',
+        fontWeight: '600',
+        fontSize: 14,
+        textTransform: 'uppercase',
+    },
+    illustrationContainer: {
+        width: width * 0.4,
+        height: width * 0.4,
+        backgroundColor: '#F9FAFB',
+        borderRadius: width * 0.2,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: height * 0.04,
+        borderWidth: 1,
+        borderColor: '#F3F4F6',
     },
     instructionBox: {
         width: '100%',
-        backgroundColor: '#f9f9f9',
-        borderRadius: 15,
-        padding: 20,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 20,
+        padding: width * 0.05,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        // Shadow for iOS
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 5,
-        elevation: 5,
-        marginBottom: 40,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+        // Elevation for Android
+        elevation: 3,
+        marginBottom: height * 0.05,
     },
     instructionTitle: {
-        fontSize: 20,
+        fontSize: 18,
         fontWeight: '700',
-        color: '#333',
-        marginBottom: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: '#ddd',
-        paddingBottom: 10,
+        color: '#374151',
+        marginBottom: 20,
+        textAlign: 'left',
     },
     instructionItem: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
-        marginBottom: 10,
-    },
-    instructionText: {
-        fontSize: 16,
-        color: '#555',
-        lineHeight: 24,
-    },
-    startButton: {
-        width: '80%',
-        height: 55,
-        backgroundColor: '#E9574A',
-        borderRadius: 30,
-        justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 15,
-        elevation: 10,
+    },
+    iconStyle: {
+        fontSize: 20,
+        marginRight: 15,
+    },
+    instructionText: {
+        flex: 1,
+        fontSize: 15,
+        color: '#4B5563',
+        lineHeight: 22,
+    },
+    footer: {
+        width: '100%',
+        alignItems: 'center',
+    },
+    startButton: {
+        width: '100%',
+        height: 60,
+        backgroundColor: '#E9574A',
+        borderRadius: 16,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 12,
+        shadowColor: '#E9574A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 6,
     },
     startButtonText: {
         color: 'white',
         fontSize: 18,
-        fontWeight: 'bold',
+        fontWeight: '700',
     },
     backButton: {
         padding: 10,
     },
     backButtonText: {
-        color: '#666',
+        color: '#9CA3AF',
         fontSize: 16,
+        fontWeight: '500',
     }
 });
 

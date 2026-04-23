@@ -1,131 +1,138 @@
-// // src/screens/Main/HistoryScreen.tsx
-// import React, { useEffect, useState } from 'react';
-// import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator, SafeAreaView } from 'react-native';
-// import { StackScreenProps } from '@react-navigation/stack';
-// import { MainStackParamList } from '../../navigation/AppNavigator';
-// import { supabase } from '../../services/Supabase';
+import React, { useEffect, useState } from 'react';
+import { 
+    View, 
+    Text, 
+    FlatList, 
+    StyleSheet, 
+    TouchableOpacity, 
+    SafeAreaView, 
+    ActivityIndicator,
+    Dimensions 
+} from 'react-native';
+import { supabase } from '../../services/Supabase';
+import { useTranslation } from 'react-i18next';
+import { StackScreenProps } from '@react-navigation/stack';
+import { MainStackParamList } from '../../navigation/AppNavigator';
 
-// interface ScanRecord {
-//     id: number;
-//     created_at: string;
-//     image_url: string;
-//     displayUrl?: string; 
-//     diagnosis_result: string;
-//     scan_type: string;
-// }
+const { width } = Dimensions.get('window');
 
-// type HistoryScreenProps = StackScreenProps<MainStackParamList, 'History'> & {
-//     onSignOut: () => void; 
-// };
+interface Props {
+    navigation: any; // Or your specific navigation prop type
+    route: any;
+    onSignOut: () => void; // <--- Add this line
+}
 
-// const HistoryScreen: React.FC<HistoryScreenProps> = ({ navigation, onSignOut }) => {
-//     const [scans, setScans] = useState<ScanRecord[]>([]);
-//     const [loading, setLoading] = useState(true);
 
-//     useEffect(() => {
-//         fetchScans();
-//     }, []);
+const HistoryScreen: React.FC<Props> = ({ navigation }) => {
+    const { t } = useTranslation();
+    const [reports, setReports] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
 
-//     const fetchScans = async () => {
-//         try {
-//             const { data: { user } } = await supabase.auth.getUser();
-//             if (!user) return;
+    useEffect(() => {
+        fetchHistory();
+    }, []);
 
-//             const { data, error } = await supabase
-//                 .from('scans')
-//                 .select('*')
-//                 .eq('user_id', user.id)
-//                 .order('created_at', { ascending: false });
+    const fetchHistory = async () => {
+        try {
+            setLoading(true);
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
 
-//             if (error) throw error;
+            const { data, error } = await supabase
+                .from('reports') // Ensure this matches your table name in Supabase
+                .select('*')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false });
 
-//             const scansWithLinks = await Promise.all(data.map(async (scan) => {
-//                 let imagePath = scan.image_url ? scan.image_url.trim() : null; 
-                
-//                 if (!imagePath) return { ...scan, displayUrl: null };
+            if (error) throw error;
+            setReports(data || []);
+        } catch (error) {
+            console.error("Error fetching history:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-//                 // Robust Path Cleaning
-//                 if (imagePath.includes('reports/')) {
-//                     imagePath = imagePath.split('reports/')[1].trim();
-//                 } else if (imagePath.includes('http')) {
-//                     const parts = imagePath.split('/');
-//                     const fileName = parts[parts.length - 1].split('?')[0].trim(); // Remove query params if any
-//                     imagePath = `${user.id}/${fileName}`; 
-//                 }
+    const renderItem = ({ item }: { item: any }) => {
+        const isHealthy = item.diagnosis_result.toLowerCase().includes('healthy');
+        
+        return (
+            <TouchableOpacity 
+                style={styles.reportCard}
+                onPress={() => navigation.navigate('Report', { 
+                    imageUrl: item.image_url, 
+                    diagnosis: item.diagnosis_result 
+                })}
+            >
+                <View style={styles.cardHeader}>
+                    <Text style={styles.dateText}>
+                        {new Date(item.created_at).toLocaleDateString(undefined, { 
+                            day: 'numeric', month: 'short', year: 'numeric' 
+                        })}
+                    </Text>
+                    <View style={[styles.badge, { backgroundColor: isHealthy ? '#e8f5e9' : '#ffebee' }]}>
+                        <Text style={[styles.badgeText, { color: isHealthy ? '#2ecc71' : '#e74c3c' }]}>
+                            {isHealthy ? 'Healthy' : 'Issue Detected'}
+                        </Text>
+                    </View>
+                </View>
+                <Text style={styles.diagnosisPreview} numberOfLines={1}>
+                    {item.diagnosis_result}
+                </Text>
+            </TouchableOpacity>
+        );
+    };
 
-//                 const { data: signedData, error: signedError } = await supabase.storage
-//                     .from('reports')
-//                     .createSignedUrl(imagePath, 3600);
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.header}>
+                <Text style={styles.headerTitle}>Scan History</Text>
+            </View>
 
-//                 if (signedError) {
-//                     console.error(`Supabase Error for path [${imagePath}]:`, signedError.message);
-//                 }
+            {loading ? (
+                <ActivityIndicator size="large" color="#FA8072" style={{ flex: 1 }} />
+            ) : (
+                <FlatList
+                    data={reports}
+                    keyExtractor={(item) => item.id}
+                    renderItem={renderItem}
+                    contentContainerStyle={styles.listContent}
+                    ListEmptyComponent={
+                        <View style={styles.emptyState}>
+                            <Text style={styles.emptyText}>No reports found. Start a scan to see results here!</Text>
+                        </View>
+                    }
+                    onRefresh={fetchHistory}
+                    refreshing={loading}
+                />
+            )}
+        </SafeAreaView>
+    );
+};
 
-//                 return { ...scan, displayUrl: signedData?.signedUrl };
-//             }));
+const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: '#F8F9FA' },
+    header: { padding: 20, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE' },
+    headerTitle: { fontSize: 24, fontWeight: 'bold', color: '#333' },
+    listContent: { padding: 20 },
+    reportCard: { 
+        backgroundColor: '#FFF', 
+        borderRadius: 12, 
+        padding: 16, 
+        marginBottom: 15,
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
+        shadowOffset: { width: 0, height: 2 }
+    },
+    cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+    dateText: { fontSize: 14, color: '#999', fontWeight: '500' },
+    badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+    badgeText: { fontSize: 12, fontWeight: 'bold' },
+    diagnosisPreview: { fontSize: 18, fontWeight: '600', color: '#444' },
+    emptyState: { marginTop: 100, alignItems: 'center' },
+    emptyText: { color: '#AAA', textAlign: 'center', fontSize: 16 }
+});
 
-//             setScans(scansWithLinks);
-//         } catch (err) {
-//             console.error("Error fetching history:", err);
-//         } finally {
-//             setLoading(false);
-//         }
-//     };
-
-//     const renderItem = ({ item }: { item: ScanRecord }) => (
-//         <TouchableOpacity 
-//             style={styles.card}
-//             onPress={() => navigation.navigate('Report', { 
-//                 imageUrl: item.displayUrl, 
-//                 diagnosis: item.diagnosis_result 
-//             })}
-//         >
-//             <Image 
-//                 source={{ uri: item.displayUrl }} 
-//                 style={styles.thumbnail} 
-//                 resizeMode="cover"
-//             />
-//             <View style={styles.info}>
-//                 <Text style={styles.date}>{new Date(item.created_at).toLocaleDateString()}</Text>
-//                 <Text style={styles.diagnosis} numberOfLines={1}>{item.diagnosis_result}</Text>
-//             </View>
-//         </TouchableOpacity>
-//     );
-
-//     if (loading) return (
-//         <View style={styles.centered}>
-//             <ActivityIndicator size="large" color="#E9574A" />
-//         </View>
-//     );
-
-//     return (
-//         <SafeAreaView style={styles.container}>
-//             <View style={styles.content}>
-//                 <Text style={styles.header}>Your Scans</Text>
-//                 <FlatList 
-//                     data={scans}
-//                     keyExtractor={(item) => item.id.toString()}
-//                     renderItem={renderItem}
-//                     contentContainerStyle={styles.listPadding}
-//                     ListEmptyComponent={<Text style={styles.empty}>No scans found yet.</Text>}
-//                 />
-//             </View>
-//         </SafeAreaView>
-//     );
-// };
-
-// const styles = StyleSheet.create({
-//     container: { flex: 1, backgroundColor: '#f8f9fa' },
-//     content: { flex: 1, paddingHorizontal: 20, paddingTop: 10 },
-//     header: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, color: '#333' },
-//     card: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 15, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
-//     thumbnail: { width: 80, height: 80, borderRadius: 8, backgroundColor: '#eee' },
-//     info: { marginLeft: 15, justifyContent: 'center', flex: 1 },
-//     date: { fontSize: 14, color: '#888' },
-//     diagnosis: { fontSize: 16, fontWeight: 'bold', color: '#E9574A', marginTop: 4 },
-//     empty: { textAlign: 'center', marginTop: 50, color: '#999' },
-//     centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-//     listPadding: { paddingBottom: 20 }
-// });
-
-// export default HistoryScreen;
+export default HistoryScreen;

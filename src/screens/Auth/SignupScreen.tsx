@@ -1,11 +1,33 @@
-// src/screens/Auth/SignupScreen.tsx
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, SafeAreaView, Alert } from 'react-native';
+import { 
+    View, 
+    Text, 
+    StyleSheet, 
+    TextInput, 
+    TouchableOpacity, 
+    ScrollView, 
+    SafeAreaView, 
+    Dimensions, 
+    Alert, 
+    KeyboardAvoidingView, 
+    Platform,
+    ActivityIndicator 
+} from 'react-native'; 
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../../components/common/LanguageToggle';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AuthStackParamList } from '../../navigation/AppNavigator';
-import { supabase } from '../../services/Supabase'; // Adjust path based on your structure
+import { supabase } from '../../services/Supabase';
+
+const { width, height } = Dimensions.get('window');
+
+// --- Responsive Scale Helpers ---
+const BASE_WIDTH = 375;
+const BASE_HEIGHT = 812;
+const scale = (size: number) => (width / BASE_WIDTH) * size;
+const verticalScale = (size: number) => (height / BASE_HEIGHT) * size;
+const moderateScale = (size: number, factor = 0.5) =>
+    size + (scale(size) - size) * factor;
 
 type SignupScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Signup'>;
 
@@ -15,167 +37,127 @@ interface Props {
 
 const SignupScreen: React.FC<Props> = ({ navigation }) => {
     const { t } = useTranslation();
-    const [aadhaar, setAadhaar] = useState('');
     const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
-    const [gender, setGender] = useState('');
-    const [age, setAge] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-
-    const handleGetOTP = () => {
-        // --- Placeholder for Aadhaar Verification Logic ---
-        if (aadhaar.length !== 12) {
-             Alert.alert(t('error'), 'Please enter a valid 12-digit Aadhaar number.');
-             return;
-        }
-        console.log('API Call: Requesting OTP for Aadhaar:', aadhaar);
-        Alert.alert(t('success'), 'OTP request initiated. Check your Aadhaar registered mobile number.');
-    };
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleCreateAccount = async () => {
-        // --- Placeholder for Account Creation Logic ---
-        if (password !== confirmPassword) {
-        Alert.alert(t('error'), 'Passwords do not match.');
-        return;
+        if (!email || !password || !confirmPassword) {
+            Alert.alert(t('error'), 'Please fill in all fields.');
+            return;
         }
-        if (!email || !password) {
-            Alert.alert(t('error'), 'Please fill in all required fields.');
+        if (password !== confirmPassword) {
+            Alert.alert(t('error'), 'Passwords do not match.');
             return;
         }
 
+        setIsLoading(true);
         try {
-            const { data: authData, error: authError } = await supabase.auth.signUp({
+            const { data, error } = await supabase.auth.signUp({
                 email: email,
                 password: password,
             });
-            if (authError) {
-                Alert.alert(t('error'), authError.message);
+
+            if (error) {
+                Alert.alert(t('error'), error.message);
                 return;
             }
 
-            const user = authData.user;
-
-            if (user) {
-                const { error: profileError } = await supabase
-                    .from('profiles')
-                    .update({
-                        // aadhaar: aadhaar,
-                        ...(aadhaar ? { aadhaar: aadhaar } : {}),
-                        phone: phone,
-                        gender: gender,
-                        age: parseInt(age),
-                    })
-                    .eq('id', user.id);
-                
-                if (profileError) {
-                    Alert.alert('Profile Error', profileError.message);
-                    return;
-                }
-
-                Alert.alert(t('success'), 'Account created successfully! Please verify your email before logging in.');
+            if (data.user) {
+                Alert.alert(t('success'), 'Account created successfully! Please verify your email.');
                 navigation.navigate('Login');
             }
-        } catch (error) {
-            Alert.alert(t('error'), 'An unexpected error occurred. Please try again.');
-            console.error('Signup Error:', error);
+        } catch (err) {
+            Alert.alert(t('error'), 'An unexpected error occurred.');
+        } finally {
+            setIsLoading(false);
         }
     };
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
-                <LanguageToggle isSmall />
-                
-                {/* Header matching Figma style */}
-                <View style={styles.headerContainer}>
-                    <Text style={styles.headerTitle}>{t('sign_up_header')}</Text>
-                    <View style={styles.headerLine} />
-                </View>
+            <KeyboardAvoidingView 
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+                style={{ flex: 1 }}
+            >
+                <ScrollView 
+                    contentContainerStyle={styles.scrollContainer} 
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    {/* Language Switcher */}
+                    <View style={styles.topActionRow}>
+                        <LanguageToggle isSmall />
+                    </View>
 
-                {/* Aadhaar Input with GET OTP button */}
-                <Text style={styles.label}>Aadhaar</Text>
-                <View style={styles.aadhaarGroup}>
-                    <TextInput
-                        style={styles.aadhaarInput}
-                        placeholder={t('aadhaar_placeholder')}
-                        keyboardType="numeric"
-                        onChangeText={setAadhaar}
-                        value={aadhaar}
-                        maxLength={12}
-                    />
-                    <TouchableOpacity style={styles.otpButton} onPress={handleGetOTP}>
-                        <Text style={styles.otpButtonText}>{t('get_otp')}</Text>
-                    </TouchableOpacity>
-                </View>
+                    {/* Header */}
+                    <View style={styles.headerContainer}>
+                        <Text style={styles.headerTitle}>{t('sign_up_header')}</Text>
+                        <View style={styles.headerLine} />
+                    </View>
 
-                {/* Other Fields */}
-                <Text style={styles.label}>Email</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder={t('email_placeholder')}
-                    keyboardType="email-address"
-                    onChangeText={setEmail}
-                    value={email}
-                />
+                    {/* Form Fields */}
+                    <View style={styles.formContainer}>
+                        <View style={styles.inputGroup}>
+                            <Text style={styles.label}>Email</Text>
+                            <TextInput
+                                style={styles.input}
+                                placeholder={t('email_placeholder')}
+                                placeholderTextColor="#94A3B8"
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                onChangeText={setEmail}
+                                value={email}
+                            />
+                        </View>
 
-                <Text style={styles.label}>Phone no</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder={t('phone_placeholder')}
-                    keyboardType="phone-pad"
-                    onChangeText={setPhone}
-                    value={phone}
-                />
+                        <View style={styles.inputGroup}>
+                            <Text style={styles.label}>Password</Text>
+                            <TextInput
+                                style={styles.input}
+                                placeholder={t('password_placeholder')}
+                                placeholderTextColor="#94A3B8"
+                                secureTextEntry
+                                onChangeText={setPassword}
+                                value={password}
+                            />
+                        </View>
 
-                <Text style={styles.label}>Gender</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder={t('gender_placeholder')}
-                    onChangeText={setGender}
-                    value={gender}
-                />
+                        <View style={styles.inputGroup}>
+                            <Text style={styles.label}>Confirm Password</Text>
+                            <TextInput
+                                style={styles.input}
+                                placeholder={t('confirm_password_placeholder')}
+                                placeholderTextColor="#94A3B8"
+                                secureTextEntry
+                                onChangeText={setConfirmPassword}
+                                value={confirmPassword}
+                            />
+                        </View>
 
-                <Text style={styles.label}>Age</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder={t('age_placeholder')}
-                    keyboardType="numeric"
-                    onChangeText={setAge}
-                    value={age}
-                />
+                        <TouchableOpacity 
+                            activeOpacity={0.8}
+                            style={[styles.createButton, isLoading && { opacity: 0.7 }]} 
+                            onPress={handleCreateAccount}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? (
+                                <ActivityIndicator color="#fff" />
+                            ) : (
+                                <Text style={styles.createButtonText}>{t('create_account')}</Text>
+                            )}
+                        </TouchableOpacity>
 
-                <Text style={styles.label}>Password</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder={t('password_placeholder')}
-                    secureTextEntry
-                    onChangeText={setPassword}
-                    value={password}
-                />
-
-                <Text style={styles.label}>Confirm Password</Text>
-                <TextInput
-                    style={styles.input}
-                    placeholder={t('confirm_password_placeholder')}
-                    secureTextEntry
-                    onChangeText={setConfirmPassword}
-                    value={confirmPassword}
-                />
-
-                {/* Create Account Button */}
-                <TouchableOpacity style={styles.createButton} onPress={handleCreateAccount}>
-                    <Text style={styles.createButtonText}>{t('create_account')}</Text>
-                </TouchableOpacity>
-
-                {/* Footer Link */}
-                <View style={styles.footer}>
-                    <Text style={styles.footerText}>{t('already_have_account')}</Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                        <Text style={styles.footerLink}>{t('login_link')}</Text>
-                    </TouchableOpacity>
-                </View>
-            </ScrollView>
+                        <View style={styles.footer}>
+                            <Text style={styles.footerText}>{t('already_have_account')} </Text>
+                            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+                                <Text style={styles.footerLink}>{t('login_link')}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 };
@@ -187,101 +169,86 @@ const styles = StyleSheet.create({
     },
     scrollContainer: {
         flexGrow: 1,
-        paddingHorizontal: 20,
-        paddingBottom: 40,
+        paddingHorizontal: scale(30),          // was: width * 0.08 (same value, now scale-aware)
+        paddingBottom: verticalScale(40),
+    },
+    topActionRow: {
+        alignItems: 'flex-end',
+        marginTop: verticalScale(10),
     },
     headerContainer: {
-        paddingTop: 40,
-        marginBottom: 30,
+        marginTop: verticalScale(40),           // was: height * 0.08 — now device-proportional
+        marginBottom: verticalScale(16),
     },
     headerTitle: {
-        fontSize: 30,
-        fontWeight: 'bold',
-        color: '#333',
+        fontSize: moderateScale(30),
+        fontWeight: '800',
+        color: '#1E293B',
+        letterSpacing: -0.5,
     },
     headerLine: {
-        width: 60,
-        height: 4,
-        backgroundColor: '#FA8072', 
-        borderRadius: 2,
-        marginTop: 5,
+        width: scale(40),
+        height: verticalScale(5),
+        backgroundColor: '#FA8072',
+        borderRadius: 15,
+        marginTop: verticalScale(10),
+    },
+    formContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        paddingBottom: verticalScale(40),       // was: height * 0.05 — consistent offset
+    },
+    inputGroup: {
+        marginBottom: verticalScale(16),        // was: moderateScale(15) — vertical rhythm
     },
     label: {
-        fontSize: 14,
-        color: '#666',
-        marginTop: 15,
-        marginBottom: 5,
-        fontWeight: '500',
+        fontSize: moderateScale(17),
+        color: '#475569',
+        marginBottom: verticalScale(7),
+        fontWeight: '700',
     },
     input: {
-        height: 50,
-        borderColor: '#ccc',
-        borderWidth: 1,
-        borderRadius: 8,
-        paddingHorizontal: 15,
-        fontSize: 16,
-        color: '#333',
-    },
-    aadhaarGroup: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 10,
-    },
-    aadhaarInput: {
-        flex: 1,
-        height: 50,
-        borderColor: '#ccc',
-        borderWidth: 1,
-        borderRadius: 8,
-        paddingHorizontal: 15,
-        fontSize: 16,
-        marginRight: 10,
-        color: '#333',
-    },
-    otpButton: {
-        height: 50,
-        width: 100,
-        backgroundColor: '#FA8072',
-        borderRadius: 8,
-        justifyContent: 'center',
-        alignItems: 'center',
-        elevation: 6,
-    },
-    otpButtonText: {
-        color: 'white',
-        fontWeight: 'bold',
-        fontSize: 14,
+        height: verticalScale(52),              // was: moderateScale(52) — inputs scale vertically
+        borderColor: '#F1F5F9',
+        borderWidth: 1.5,
+        borderRadius: scale(12),
+        paddingHorizontal: scale(17),
+        fontSize: moderateScale(15),
+        color: '#1E293B',
+        backgroundColor: '#F8FAFC',
     },
     createButton: {
-        height: 50,
+        height: verticalScale(60),             // was: moderateScale(54)
         backgroundColor: '#FA8072',
-        borderRadius: 25,
+        borderRadius: scale(14),
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: 30,
-        marginBottom: 20,
-        elevation: 10,
+        shadowColor: '#FA8072',
+        shadowOffset: { width: 0, height: verticalScale(4) },
+        shadowOpacity: 0.5,
+        shadowRadius: scale(8),
+        elevation: 5,
+        marginTop: verticalScale(28),          // was: moderateScale(25)
     },
     createButtonText: {
         color: 'white',
-        fontWeight: 'bold',
-        fontSize: 18,
+        fontWeight: '800',
+        fontSize: moderateScale(17),
     },
     footer: {
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
+        marginTop: verticalScale(24),          // was: 25 (fixed)
     },
     footerText: {
-        fontSize: 14,
-        color: '#666',
-        marginRight: 5,
+        fontSize: moderateScale(16),
+        color: '#64748B',
     },
     footerLink: {
-        fontSize: 14,
+        fontSize: moderateScale(16),
         color: '#FA8072',
-        fontWeight: 'bold',
+        fontWeight: '800',
     },
 });
 

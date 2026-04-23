@@ -63,12 +63,7 @@ const DentalCareScreen: React.FC<DentalCareProps> = ({ navigation, onSignOut }) 
                     onSignOut={onSignOut}
                 />
 
-                {/* Header matching Figma style */}
-                {/* <View style={headerStyles.container}>
-                    <View style={headerStyles.waveShape} />
-                    <Text style={headerStyles.title}>{t('dental_care_header')}</Text>
-                </View> */}
-
+                
                 <View style={styles.content}>
                     <Text style={styles.mainSubtitle}>{t('why_dental_care')}</Text>
                     <Text style={styles.quote}>{t('dental_care_quote')}</Text>
@@ -97,33 +92,6 @@ const DentalCareScreen: React.FC<DentalCareProps> = ({ navigation, onSignOut }) 
     );
 };
 
-// Styles for the curved header (reused)
-// const headerStyles = StyleSheet.create({
-//     container: {
-//         backgroundColor: '#fff',
-//         paddingBottom: 20,
-//     },
-//     waveShape: {
-//         backgroundColor: '#E9574A', 
-//         height: 180, 
-//         borderBottomLeftRadius: 50,
-//         borderBottomRightRadius: 50,
-//         position: 'absolute',
-//         top: 0,
-//         left: 0,
-//         right: 0,
-//         opacity: 0.9,
-//     },
-//     title: {
-//         fontSize: 28,
-//         fontWeight: 'bold',
-//         color: '#fff',
-//         marginTop: 60,
-//         marginLeft: 20,
-//         marginBottom: 50,
-//         zIndex: 10,
-//     },
-// });
 
 const styles = StyleSheet.create({
     safeArea: {
@@ -132,11 +100,11 @@ const styles = StyleSheet.create({
     },
     scrollContainer: {
         flexGrow: 1,
-        paddingBottom: 40,
+        paddingBottom: 20,
     },
     content: {
         paddingHorizontal: 20,
-        marginTop: 10, // Overlap the curved header
+        // marginTop: 10, // Overlap the curved header
         zIndex: 2,
     },
     mainSubtitle: {
@@ -147,17 +115,17 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     quote: {
-        fontSize: 16,
+        fontSize: 14,
         fontStyle: 'italic',
         color: '#555',
-        marginBottom: 30,
+        marginBottom: 10,
         paddingHorizontal: 5,
         textAlign: 'center',
     },
     carePointCard: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        marginBottom: 30,
+        marginBottom: 10,
         backgroundColor: '#f9f9f9',
         padding: 15,
         borderRadius: 10,
@@ -172,13 +140,13 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     pointTitle: {
-        fontSize: 18,
+        fontSize: 16,
         fontWeight: 'bold',
         color: '#333',
         marginBottom: 5,
     },
     pointDetail: {
-        fontSize: 15,
+        fontSize: 14,
         color: '#666',
         lineHeight: 22,
     },
